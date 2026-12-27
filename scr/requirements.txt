@@ -1,0 +1,3 @@
+# Chỉ cần khi huấn luyện lại model; main.py không cần thư viện ngoài.
+numpy>=1.24,<3
+scikit-learn>=1.3,<2

@@ -1,0 +1,39 @@
+{
+  "source": "Apache SpamAssassin Public Mail Corpus",
+  "source_url": "https://spamassassin.apache.org/old/publiccorpus/readme.html",
+  "archive_hashes": {
+    "20030228_easy_ham.tar.bz2": "2b7b65904bcfcc31d2b5f51946f2d261370b257402cbbd62930b46ab83367438",
+    "20030228_easy_ham_2.tar.bz2": "b4bd3dc5ae5b40f38e99a0e41ad7d16b428b56e818e3a6ffa07330d62004dd38",
+    "20030228_hard_ham.tar.bz2": "ce2ce67880643dbde65ea7f85bffbfe4417349c4bd80b6b0de56262ae6b0a9c9",
+    "20030228_spam.tar.bz2": "c08debc32413804949a866be45ef78195cec2cbafd1da744ed76cdb860589743",
+    "20030228_spam_2.tar.bz2": "40bc444c596ff3e71505ae334f115b16f9b946786ee68f09b921b6b99217fd00"
+  },
+  "raw_count": 6047,
+  "samples": 5626,
+  "spam": 1543,
+  "ham": 4083,
+  "train": 4500,
+  "test": 1126,
+  "train_spam": 1234,
+  "test_spam": 309,
+  "training_date": "2026-12-28",
+  "sklearn_version": "1.8.0",
+  "random_state": 42,
+  "c": 3.0,
+  "features": 20000,
+  "intercept": -1.1331061571995131,
+  "metrics": {
+    "accuracy": 0.9706927175843695,
+    "precision": 0.9693877551020408,
+    "recall": 0.9223300970873787,
+    "f1": 0.9452736318407962,
+    "matrix": {
+      "tn": 808,
+      "fp": 9,
+      "fn": 24,
+      "tp": 285
+    },
+    "threshold": 0.5,
+    "auc": 0.9964389411098304
+  }
+}

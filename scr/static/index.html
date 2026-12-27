@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpamMail LR — Phân loại email rác</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand"><div class="brandmark"><svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><rect x="5" y="9" width="30" height="22" rx="3" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m6 11 14 11 14-11" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="33" cy="30" r="7" fill="#4ade80" stroke="#193750" stroke-width="2"/><path d="m30 30 2 2 4-5" stroke="#193750" stroke-width="2" fill="none"/></svg></div><div><strong>SpamMail LR</strong><small>Phân loại email</small></div></div>
+  <nav aria-label="Điều hướng">
+    <button class="nav active" data-page="predict"><span>◉</span>Phân loại email</button>
+    <button class="nav" data-page="evaluate"><span>▥</span>Đánh giá mô hình</button>
+    <button class="nav" data-page="data"><span>▤</span>Dữ liệu & phương pháp</button>
+  </nav>
+  <div class="side-bottom"><div class="status"><span></span> Mô hình đã huấn luyện</div><p>Đồ án cơ sở ngành<br>Logistic Regression · Python</p></div>
+</aside>
+<main>
+<header class="top"><div class="breadcrumb">SpamMail LR <span>/</span> <b id="crumb">Phân loại email</b></div><span class="top-tag"><i></i> LR + TF-IDF</span></header>
+<section id="predict" class="page active">
+  <div class="heading"><h1>Phân loại email Spam</h1><p>Nhập nội dung email để mô hình dự đoán Spam hoặc Không Spam.</p></div>
+  <div class="metrics-strip">
+    <div><small>Email sau tiền xử lý</small><strong id="n-samples">—</strong><span>SpamAssassin</span></div>
+    <div><small>Accuracy tập kiểm tra</small><strong id="top-acc">—</strong><span>Ngưỡng đang chọn</span></div>
+    <div><small>ROC-AUC</small><strong id="top-auc">—</strong><span>Khả năng phân biệt</span></div>
+  </div>
+  <div class="prediction-grid">
+    <article class="panel input-panel">
+      <div class="panel-head"><h2>Nội dung email</h2><button class="textbtn" id="clear" type="button">Xóa nội dung</button></div>
+      <p class="sub">Thử với một email mẫu hoặc tự nhập văn bản.</p>
+      <div class="presets" id="examples"></div>
+      <form id="predict-form">
+        <label for="email-input">Email cần phân loại</label>
+        <textarea id="email-input" rows="8" maxlength="30000" placeholder="Dán nội dung email cần kiểm tra..." required></textarea>
+        <div class="counter"><span>Nội dung chỉ được xử lý trên máy của bạn.</span><span id="char-count">0 ký tự</span></div>
+        <div class="threshold"><div><label for="threshold">Ngưỡng phân loại Spam</label><strong id="threshold-label">50%</strong></div><input type="range" id="threshold" min="5" max="95" value="50" step="5"><div class="range-labels"><span>5%</span><span>95%</span></div></div>
+        <button class="primary" type="submit" id="submit">Phân loại email <span>→</span></button>
+        <p class="error" id="error" role="alert"></p>
+      </form>
+    </article>
+    <article class="panel result-panel">
+      <div class="panel-head"><h2>Kết quả phân loại</h2><span id="risk-badge" class="pill neutral">Chờ dự đoán</span></div>
+      <div class="gauge-area" aria-live="polite">
+        <svg viewBox="0 0 220 133" role="img" aria-label="Biểu đồ xác suất Spam">
+          <path d="M20 110 A90 90 0 0 1 200 110" fill="none" stroke="#e8edf0" stroke-width="15" stroke-linecap="round"/>
+          <path id="gauge" d="M20 110 A90 90 0 0 1 200 110" fill="none" stroke="#2b6de5" stroke-width="15" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+          <text x="110" y="89" class="gauge-number" id="prob">—</text>
+          <text x="110" y="109" class="gauge-description">Xác suất Spam</text>
+          <text x="20" y="131" class="gauge-tick">0%</text><text x="200" y="131" class="gauge-tick" text-anchor="end">100%</text>
+        </svg>
+        <p id="result-caption">Nhập nội dung email và bấm phân loại.</p>
+      </div>
+      <div class="result-divider"></div>
+      <h3>Từ/cụm từ ảnh hưởng tới dự đoán</h3>
+      <div class="legend"><span><i class="positive"></i>Nghiêng về Spam</span><span><i class="negative"></i>Nghiêng về Không Spam</span></div>
+      <div id="reasons" class="reasons"><p class="sub">Chưa có kết quả.</p></div>
+      <p class="tiny" id="recognized">Đóng góp = TF-IDF × hệ số Logistic Regression; không phải quy tắc từ khóa cố định.</p>
+    </article>
+  </div>
+  <div class="notice"><span>i</span><div><strong>Phạm vi đồ án</strong><p>Mô hình huấn luyện trên dữ liệu email tiếng Anh công khai lịch sử. Không dùng kết quả để tự động xóa email; tiếng Việt và email hiện đại cần kiểm định riêng.</p></div></div>
+</section>
+<section class="page" id="evaluate">
+  <div class="heading"><h1>Đánh giá mô hình</h1><p>Chỉ số tập kiểm tra độc lập với ngưỡng <b id="eval-threshold">50%</b>.</p></div>
+  <div class="metric-grid" id="metrics"></div>
+  <div class="evaluation-grid">
+    <article class="panel"><div class="panel-head"><h2>Ma trận nhầm lẫn</h2><span class="pill neutral">Tập test</span></div><p class="sub">0 = Không Spam, 1 = Spam.</p><div class="matrix"><div></div><div class="matrix-label">Dự đoán 0</div><div class="matrix-label">Dự đoán 1</div><div class="matrix-label left">Thực tế 0</div><div class="cell correct"><strong id="tn">—</strong><small>TN</small></div><div class="cell incorrect"><strong id="fp">—</strong><small>FP</small></div><div class="matrix-label left">Thực tế 1</div><div class="cell incorrect"><strong id="fn">—</strong><small>FN</small></div><div class="cell correct"><strong id="tp">—</strong><small>TP</small></div></div></article>
+    <article class="panel"><div class="panel-head"><h2>Đường cong ROC</h2><span class="pill neutral" id="roc-auc">AUC —</span></div><p class="sub">Tỷ lệ phát hiện Spam so với tỷ lệ nhầm email hợp lệ.</p><svg id="roc" viewBox="0 0 320 260" role="img" aria-label="Đường cong ROC"></svg></article>
+  </div>
+  <div class="notice"><span>i</span><div><strong>Diễn giải</strong><p>FP là email bình thường bị đánh dấu Spam; FN là email Spam bị bỏ lọt. Thay ngưỡng ở trang phân loại để thử sự đánh đổi giữa Precision và Recall.</p></div></div>
+</section>
+<section class="page" id="data">
+  <div class="heading"><h1>Dữ liệu và phương pháp</h1><p>Quy trình thực hiện theo đề cương chi tiết đồ án cơ sở ngành.</p></div>
+  <article class="panel">
+    <div class="panel-head"><h2>Nguồn dữ liệu</h2><span class="pill neutral">Email thực tế</span></div>
+    <a class="source-link" href="https://spamassassin.apache.org/old/publiccorpus/readme.html" target="_blank" rel="noopener noreferrer" id="source">Apache SpamAssassin Public Mail Corpus</a>
+    <p class="sub">Nội dung email được đọc từ các kho công khai, loại bỏ bản trùng chính xác và nội dung trống. Không bao gồm tệp đính kèm.</p>
+    <div class="data-stats"><div><small>Trước tiền xử lý</small><strong id="raw-count">—</strong></div><div><small>Sau tiền xử lý</small><strong id="data-total">—</strong></div><div><small>Spam</small><strong id="data-pos">—</strong></div><div><small>Không Spam</small><strong id="data-neg">—</strong></div></div>
+    <div class="composition"><span id="ham-segment"></span><span id="spam-segment"></span></div><div class="legend"><span><i class="negative"></i>Không Spam</span><span><i class="positive"></i>Spam</span></div>
+    <div class="data-stats two"><div><small>Train (80%)</small><strong id="data-train">—</strong></div><div><small>Test (20%)</small><strong id="data-test">—</strong></div></div>
+  </article>
+  <div class="data-grid">
+    <article class="panel"><h2>Quy trình huấn luyện</h2><div class="pipeline"><div><b>1</b><span>Thu thập và làm sạch email</span></div><div><b>2</b><span>Chia tập train/test theo nhãn</span></div><div><b>3</b><span>TF-IDF: unigram + bigram, fit trên train</span></div><div><b>4</b><span>Huấn luyện Logistic Regression</span></div><div><b>5</b><span>Đánh giá trên tập test độc lập</span></div></div><p class="tiny">Số lượng đặc trưng: <b id="features">—</b>. C=3; seed=42; không dùng thông tin người gửi hay tên tệp để dự đoán.</p></article>
+    <article class="panel formula-panel"><h2>Nguyên lý Logistic Regression</h2><div class="formula">z = β₀ + Σ βᵢxᵢ</div><div class="formula">P(Spam) = 1 / (1 + e<sup>−z</sup>)</div><p class="sub">xᵢ là đặc trưng TF-IDF. Nếu P ≥ ngưỡng, dự đoán Spam (1); nếu nhỏ hơn ngưỡng, dự đoán Không Spam (0).</p><div class="steps"><span>Văn bản</span><b>→</b><span>TF-IDF</span><b>→</b><span>LR</span><b>→</b><span>0 / 1</span></div></article>
+  </div>
+  <div class="notice"><span>i</span><div><strong>Tái lập thực nghiệm</strong><p>Mô hình trong file đi kèm chứa trọng số và đặc trưng đã học, không chứa toàn văn email gốc. Chạy train.py để tải corpus chính thức và huấn luyện lại khi cần.</p></div></div>
+</section>
+<footer>SpamMail LR · Đồ án cơ sở ngành · Python / scikit-learn</footer>
+</main>
+</div>
+<script src="/script.js"></script>
+</body>
+</html>
